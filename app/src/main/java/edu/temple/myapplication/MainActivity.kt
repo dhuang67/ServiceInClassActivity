@@ -10,6 +10,8 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Message
+import android.view.Menu
+import android.view.MenuItem
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -18,6 +20,7 @@ class MainActivity : AppCompatActivity() {
 
     lateinit var timerBinder: TimerService.TimerBinder
     var isConnected = false
+    var textView = findViewById<TextView>(R.id.textView)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,7 +28,6 @@ class MainActivity : AppCompatActivity() {
 
         var startButton = findViewById<Button>(R.id.startButton)
         var stopButton = findViewById<Button>(R.id.stopButton)
-        var textView = findViewById<TextView>(R.id.textView)
 
         val handler = object : Handler(Looper.getMainLooper()) {
             override fun handleMessage(msg: Message) {
@@ -50,24 +52,49 @@ class MainActivity : AppCompatActivity() {
             BIND_AUTO_CREATE
         )
 
-        startButton.setOnClickListener {
+//        startButton.setOnClickListener {
+//            if (isConnected) {
+//                if (!timerBinder.isRunning && !timerBinder.paused) {
+//                    timerBinder.start(10)
+//                    startButton.text = "Pause"
+//                } else {
+//                    timerBinder.pause()
+//                    startButton.text = if (timerBinder.paused) "Resume" else "Pause"
+//                }
+//            }
+//        }
+//
+//        stopButton.setOnClickListener {
+//            if (isConnected) {
+//                timerBinder.stop()
+//                startButton.text = "Start"
+//                textView.text = "0"
+//            }
+//        }
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.main, menu)
+        return super.onCreateOptionsMenu(menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem) = when (item.itemId) {
+
+        R.id.action_play -> {
             if (isConnected) {
                 if (!timerBinder.isRunning && !timerBinder.paused) {
                     timerBinder.start(10)
-                    startButton.text = "Pause"
                 } else {
                     timerBinder.pause()
-                    startButton.text = if (timerBinder.paused) "Resume" else "Pause"
                 }
             }
-        }
-        
-        stopButton.setOnClickListener {
+            true}
+        R.id.action_stop -> {
             if (isConnected) {
                 timerBinder.stop()
-                startButton.text = "Start"
                 textView.text = "0"
             }
-        }
+            true}
+        else -> false
     }
 }
